@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-page="explorer">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriScan — Calculadora de Calorias e Macronutrientes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═════════════════ NAV ═════════════════ -->
+<nav class="nav">
+  <a class="logo" href="index.html">
+    <div class="logo-mark">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <span class="logo-text">Nutri<em>Scan</em></span>
+  </a>
+
+  <div class="nav-right">
+    <button class="profile-btn" id="profileBtn" title="Meu perfil">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      <span id="profileBtnLabel">Meu perfil</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═════════════════ GOAL TICKER ═════════════════ -->
+<div class="ticker" id="ticker"></div>
+
+<!-- ═════════════════ MAIN ═════════════════ -->
+<main class="page">
+
+  <!-- ▸ INSIGHTS (dynamic phrases) -->
+  <section class="section insights" id="insights"></section>
+
+  <!-- ▸ CALCULATORS -->
+  <section class="section">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title">Calculadoras</h2>
+        <p class="sec-sub">IMC, calorias diárias, gordura corporal e meta de peso — tudo em um lugar</p>
+      </div>
+      <button class="sec-cta" onclick="openProfile()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        Editar perfil
+      </button>
+    </div>
+    <div class="calc-grid" id="calcGrid"></div>
+  </section>
+
+  <!-- ▸ THE STAR: NUTRITION TABLE -->
+  <section class="section hero-table" id="heroTable">
+    <div id="nutriTable"></div>
+  </section>
+
+  <!-- ▸ JOURNEY — interactive calendar -->
+  <section class="section journey" id="journeySection"></section>
+
+</main>
+
+<!-- ═════════════════ PROFILE MODAL (tabs: Calcular / Macros) ═════════════════ -->
+<div class="overlay" id="profileOverlay"></div>
+<div class="pm-modal" id="profilePanel" role="dialog" aria-modal="true">
+  <div class="pm-head">
+    <div class="pm-head-text">
+      <h3>Seu perfil & plano</h3>
+      <p>Calcule suas necessidades diárias e ajuste a distribuição dos macros</p>
+    </div>
+    <button class="pm-close" id="profileClose" title="Fechar">✕</button>
+  </div>
+
+  <div class="pm-tabs" id="pmTabs">
+    <button class="pm-tab active" data-tab="calc">
+      <span class="pmt-num">1</span>
+      <span class="pmt-body"><span class="pmt-title">Calcular</span><span class="pmt-sub">Dados e meta de peso</span></span>
+    </button>
+    <button class="pm-tab" data-tab="macros">
+      <span class="pmt-num">2</span>
+      <span class="pmt-body"><span class="pmt-title">Macros</span><span class="pmt-sub">Proteína · Carbo · Gordura</span></span>
+    </button>
+  </div>
+
+  <div class="pm-body">
+
+    <!-- ───── TAB 1: CALCULAR ───── -->
+    <div class="pm-panel active" data-panel="calc">
+      <div class="pm-grid">
+
+        <div class="pm-form">
+          <div class="pp-group">
+            <label class="pp-label">Sexo</label>
+            <div class="pp-toggle" id="pSex">
+              <button data-v="M" class="active">Masculino</button>
+              <button data-v="F">Feminino</button>
+            </div>
+          </div>
+
+          <div class="pp-row">
+            <div class="pp-group">
+              <label class="pp-label">Idade</label>
+              <div class="pp-input-wrap"><input id="pAge" type="number" min="10" max="100" value="25"><span>anos</span></div>
+            </div>
+            <div class="pp-group">
+              <label class="pp-label">Peso</label>
+              <div class="pp-input-wrap"><input id="pWeight" type="number" min="30" max="250" step="0.1" value="72"><span>kg</span></div>
+            </div>
+            <div class="pp-group">
+              <label class="pp-label">Altura</label>
+              <div class="pp-input-wrap"><input id="pHeight" type="number" min="120" max="230" value="178"><span>cm</span></div>
+            </div>
+          </div>
+
+          <div class="pp-group">
+            <label class="pp-label">Nível de atividade</label>
+            <select id="pActivity" class="pp-select">
+              <option value="1.2">Sedentário — pouco ou nenhum exercício</option>
+              <option value="1.375">Leve — exercício 1–3×/semana</option>
+              <option value="1.55" selected>Moderado — exercício 3–5×/semana</option>
+              <option value="1.725">Intenso — exercício 6–7×/semana</option>
+              <option value="1.9">Atleta — treinos diários pesados</option>
+            </select>
+          </div>
+
+          <div class="pp-divider"><span>Meta de peso</span></div>
+
+          <div class="pp-group">
+            <div class="pp-toggle pp-toggle-3" id="pGoal">
+              <button data-v="lose">Perder</button>
+              <button data-v="maintain" class="active">Manter</button>
+              <button data-v="gain">Ganhar</button>
+            </div>
+          </div>
+
+          <div class="pp-row" id="pGoalDetails">
+            <div class="pp-group">
+              <label class="pp-label">Peso alvo</label>
+              <div class="pp-input-wrap"><input id="pTargetWeight" type="number" min="30" max="250" step="0.1" value="67"><span>kg</span></div>
+              <div class="pp-hint" id="pTargetHint"></div>
+            </div>
+            <div class="pp-group">
+              <label class="pp-label">Ritmo</label>
+              <select id="pPace" class="pp-select">
+                <option value="0.25">Suave — 0,25 kg/semana</option>
+                <option value="0.5" selected>Moderado — 0,5 kg/semana</option>
+                <option value="0.75">Agressivo — 0,75 kg/semana</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pp-divider"><span>Gordura corporal (opcional)</span></div>
+          <p class="pp-hint">Medidas com fita métrica para o método US Navy.</p>
+
+          <div class="pp-row">
+            <div class="pp-group">
+              <label class="pp-label">Cintura</label>
+              <div class="pp-input-wrap"><input id="pWaist" type="number" min="40" max="200" placeholder="—"><span>cm</span></div>
+            </div>
+            <div class="pp-group">
+              <label class="pp-label">Pescoço</label>
+              <div class="pp-input-wrap"><input id="pNeck" type="number" min="20" max="80" placeholder="—"><span>cm</span></div>
+            </div>
+            <div class="pp-group" id="pHipGroup" style="display:none">
+              <label class="pp-label">Quadril</label>
+              <div class="pp-input-wrap"><input id="pHip" type="number" min="40" max="200" placeholder="—"><span>cm</span></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="pm-summary" id="pmSummary"></aside>
+      </div>
+    </div>
+
+    <!-- ───── TAB 2: MACROS ───── -->
+    <div class="pm-panel" data-panel="macros">
+      <div class="pm-mode-wrap">
+        <div class="pm-mode-toggle" id="pCustomMacros">
+          <button data-v="off" class="active">
+            <span class="pmm-ttl">Automático</span>
+            <span class="pmm-sub">Calculamos para você</span>
+          </button>
+          <button data-v="on">
+            <span class="pmm-ttl">Manual</span>
+            <span class="pmm-sub">Ajuste os %</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pm-tip" id="pmTip">
+        <div class="pm-tip-ico">💡</div>
+        <div class="pm-tip-body">
+          <div class="pm-tip-title" id="pmTipTitle">Recomendação para o seu caso</div>
+          <div class="pm-tip-text" id="pmTipText">Configure o perfil na aba Calcular para ver recomendações personalizadas.</div>
+        </div>
+      </div>
+
+      <!-- Auto view: read-only recap -->
+      <div id="pmAutoView" class="pm-auto-view">
+        <div class="pm-kcal-pill" id="pmAutoKcal">— kcal/dia</div>
+        <div class="pm-macro-bar" id="pmAutoBar">
+          <div class="pmb-seg pmb-p" style="width:0%"></div>
+          <div class="pmb-seg pmb-c" style="width:0%"></div>
+          <div class="pmb-seg pmb-f" style="width:0%"></div>
+        </div>
+        <div class="pm-macro-cards" id="pmAutoCards"></div>
+      </div>
+
+      <!-- Manual view: sliders -->
+      <div id="pmManualView" class="pm-manual-view" style="display:none">
+        <div class="pp-group pm-kcal-group">
+          <label class="pp-label">Meta de calorias <span class="pp-label-aux">(vazio = usar meta automática)</span></label>
+          <div class="pm-kcal-inline">
+            <div class="pp-input-wrap pm-input-kcal"><input id="pMacroKcal" type="number" min="0" max="6000" placeholder="—"><span>kcal</span></div>
+            <button type="button" class="pm-use-auto" id="pmUseAuto">Usar automática</button>
+          </div>
+        </div>
+
+        <div class="pm-sliders">
+
+          <div class="pm-slider-row" data-mac="p">
+            <div class="pm-slider-head">
+              <span class="pm-slider-lbl"><i class="pm-dot pm-dot-p"></i>Proteína</span>
+              <div class="pm-slider-num">
+                <input id="pMacroPctP" type="number" min="5" max="60" step="1">
+                <span>%</span>
+              </div>
+              <span class="pm-slider-g" id="pmGramP">— g</span>
+            </div>
+            <input class="pm-range pm-range-p" id="pMacroRngP" type="range" min="5" max="60" step="1">
+            <div class="pm-slider-hint" id="pmHintP">Recomendado: —</div>
+          </div>
+
+          <div class="pm-slider-row" data-mac="c">
+            <div class="pm-slider-head">
+              <span class="pm-slider-lbl"><i class="pm-dot pm-dot-c"></i>Carboidrato</span>
+              <div class="pm-slider-num">
+                <input id="pMacroPctC" type="number" min="5" max="80" step="1">
+                <span>%</span>
+              </div>
+              <span class="pm-slider-g" id="pmGramC">— g</span>
+            </div>
+            <input class="pm-range pm-range-c" id="pMacroRngC" type="range" min="5" max="80" step="1">
+            <div class="pm-slider-hint" id="pmHintC">Recomendado: —</div>
+          </div>
+
+          <div class="pm-slider-row" data-mac="f">
+            <div class="pm-slider-head">
+              <span class="pm-slider-lbl"><i class="pm-dot pm-dot-f"></i>Gordura</span>
+              <div class="pm-slider-num">
+                <input id="pMacroPctF" type="number" min="10" max="55" step="1">
+                <span>%</span>
+              </div>
+              <span class="pm-slider-g" id="pmGramF">— g</span>
+            </div>
+            <input class="pm-range pm-range-f" id="pMacroRngF" type="range" min="10" max="55" step="1">
+            <div class="pm-slider-hint" id="pmHintF">Recomendado: —</div>
+          </div>
+
+        </div>
+
+        <div class="pm-sum-bar" id="pmSumBar">
+          <div class="pmb-seg pmb-p" style="width:0%"></div>
+          <div class="pmb-seg pmb-c" style="width:0%"></div>
+          <div class="pmb-seg pmb-f" style="width:0%"></div>
+        </div>
+        <div class="pm-sum-line" id="pmSumLine"></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="pm-foot">
+    <button class="pp-save" id="profileSave">Salvar perfil</button>
+  </div>
+</div>
+
+<!-- ═════════════════ FOOD DETAIL PANEL ═════════════════ -->
+<div class="overlay" id="overlay"></div>
+<div class="detail" id="detail">
+  <div class="detail-hero-img" id="detailImg">
+    <button class="detail-close" id="detailClose">✕</button>
+  </div>
+  <div class="detail-scroll" id="detailScroll"></div>
+  <div class="detail-add-wrap">
+    <button class="detail-add-big" id="detailAddBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Adicionar à Tabela
+    </button>
+  </div>
+</div>
+
+<!-- ═════════════════ DAY EDITOR (journey) ═════════════════ -->
+<div class="jn-editor-overlay" id="jnEditorOverlay"></div>
+<div class="jn-editor" id="jnEditor">
+  <div class="jn-editor-head">
+    <div>
+      <div class="jn-editor-title">Registrar dia</div>
+      <div class="jn-editor-date" id="jnEditorDate">—</div>
+    </div>
+    <button class="jn-editor-close" id="jnEditorClose" title="Fechar">✕</button>
+  </div>
+  <div class="jn-editor-body">
+    <div class="jn-kcal-pill" id="jnEditKcal">Sem calorias registradas</div>
+
+    <div class="jn-field">
+      <label>Peso do dia</label>
+      <div class="jn-input-wrap">
+        <input id="jnEditW" type="number" step="0.1" min="20" max="300" placeholder="—">
+        <span>kg</span>
+      </div>
+    </div>
+
+    <div class="jn-field">
+      <label>Treino</label>
+      <div class="jn-chips-row" id="jnEditWorkout">
+        <button data-v="rest">🛌 Descanso</button>
+        <button data-v="cardio">🏃 Cardio</button>
+        <button data-v="strength">🏋️ Força</button>
+        <button data-v="sport">⚽ Esporte</button>
+      </div>
+    </div>
+
+    <div class="jn-field">
+      <label>Nota</label>
+      <div class="jn-input-wrap">
+        <textarea id="jnEditNote" placeholder="Como foi o dia? Como você se sentiu?"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="jn-editor-foot">
+    <button class="jn-del" id="jnDelBtn">Apagar</button>
+    <button class="jn-save" id="jnSaveBtn">Salvar</button>
+  </div>
+</div>
+
+<div class="toast-dock" id="toastDock"></div>
+<script src="app.js"></script>
+</body>
+</html>

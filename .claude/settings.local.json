@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(curl -s --max-time 15 \"https://world.openfoodfacts.org/api/v2/search?search_terms=banana&page_size=2&fields=code,product_name\")",
+      "Bash(curl -s --max-time 15 -H \"User-Agent: NutriScan/1.0\" \"https://world.openfoodfacts.org/api/v2/search?search_terms=banana&page_size=2&fields=code,product_name\")",
+      "Bash(curl -s --max-time 15 -H \"User-Agent: NutriScan/1.0\" \"https://world.openfoodfacts.org/cgi/search.pl?search_terms=banana&json=1&page_size=2&fields=code,product_name\")",
+      "Bash(curl:*)",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(npm install *)",
+      "Bash(start *)"
+    ]
+  }
+}
